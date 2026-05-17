@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>茶の記録帳</title>
+    <meta name="theme-color" content="#f4efe6" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="茶の記録帳" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="./manifest.webmanifest?v=20260517h" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20260517h" />
+    <link rel="icon" type="image/png" sizes="64x64" href="./favicon-64.png?v=20260517h" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css?v=20260517h" />
+  </head>
+  <body class="is-locked">
+    <main class="access-gate" id="access-gate">
+      <div class="gate-card">
+        <p class="section-label">キーワード付き公開</p>
+        <h1 class="gate-title">茶の記録帳</h1>
+        <p class="hero-copy">開くには合言葉を入れてください。</p>
+        <label class="field">
+          <span>合言葉</span>
+          <input type="text" id="gate-input" placeholder="合言葉を入力" inputmode="numeric" autocomplete="off" />
+        </label>
+        <button class="primary large" id="gate-submit">開く</button>
+        <p id="gate-message" class="gate-message"></p>
+      </div>
+    </main>
+
+    <main class="app-shell" id="app-shell" hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Urasenke Tea Practice Journal</p>
+          <h1>茶の記録帳</h1>
+          <p class="hero-copy">
+            おけいこや茶事の学びを、やさしく続けられる形で残すための記録アプリです。
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button class="ghost" id="jump-search">検索</button>
+          <button class="ghost" id="open-month-report">今月のふりかえり</button>
+          <button class="ghost" id="jump-taxonomy">積み重なり</button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <section class="panel calendar-panel">
+          <div class="panel-header">
+            <div>
+              <p class="section-label">今月の記録</p>
+              <h2 id="calendar-title"></h2>
+            </div>
+          <div class="calendar-nav">
+              <button class="ghost" id="prev-month" aria-label="前の月">←</button>
+              <button class="ghost" id="today-month">今月</button>
+              <button class="ghost" id="next-month" aria-label="次の月">→</button>
+            </div>
+          </div>
+          <p class="calendar-guide" id="calendar-guide">記録がある日は内容へ、まだない日はそのまま新しい記録入力へ進みます。</p>
+          <div class="weekday-row" id="weekday-row"></div>
+          <div class="calendar-grid" id="calendar-grid"></div>
+        </section>
+
+        <aside class="sidebar">
+          <section class="panel summary-panel">
+            <div class="panel-header">
+              <div>
+                <p class="section-label">選んだ日の記録</p>
+                <h2 id="selected-date-label"></h2>
+              </div>
+              <button class="ghost" id="quick-add">この日に追加</button>
+            </div>
+            <div id="selected-day-entries" class="entry-stack"></div>
+          </section>
+
+          <section class="panel insight-panel">
+            <div class="panel-header">
+              <div>
+                <p class="section-label">続けるためのひとこと</p>
+                <h2>ひとこと</h2>
+              </div>
+            </div>
+            <div id="insight-card" class="insight-card"></div>
+          </section>
+        </aside>
+      </div>
+
+      <section class="top-tools">
+        <section class="panel search-panel" id="search-panel">
+          <div class="panel-header">
+            <div>
+              <p class="section-label">探す</p>
+              <h2>記録を検索</h2>
+            </div>
+          </div>
+          <div class="search-row">
+            <input
+              type="search"
+              id="search-input"
+              placeholder="先生名、点前、道具、メモなどで探せます"
+            />
+            <select id="search-type-filter">
+              <option value="">すべての種類</option>
+            </select>
+          </div>
+          <div id="search-results" class="search-results"></div>
+        </section>
+      </section>
+
+      <section class="panel month-report-panel" id="month-report-panel">
+        <div class="panel-header">
+          <div>
+            <p class="section-label">月ごとの振り返り</p>
+            <h2 id="month-report-title"></h2>
+          </div>
+          <div class="calendar-nav">
+            <button class="ghost" id="print-report">印刷しやすい表示で開く</button>
+          </div>
+        </div>
+        <div id="month-report-summary" class="month-report-summary"></div>
+        <div id="month-report-list" class="month-report-list"></div>
+      </section>
+
+      <section class="panel taxonomy-panel" id="taxonomy-panel">
+        <div class="panel-header">
+          <div>
+            <p class="section-label">学びの蓄積</p>
+            <h2>分類ごとの積み重なり</h2>
+          </div>
+        </div>
+        <p class="panel-guide">
+          ここでは、どの種類の学びをどれくらい重ねてきたかが分かります。記録を入れるほど、自動で内容が反映されます。
+        </p>
+        <div id="type-chip-list" class="type-chip-list"></div>
+        <div id="type-detail-card" class="type-detail-card"></div>
+      </section>
+      <div class="mobile-action-bar" id="mobile-action-bar" hidden>
+        <button class="primary large" id="open-entry-modal-mobile">今日の記録を書く</button>
+      </div>
+    </main>
+
+    <dialog id="entry-modal" class="entry-modal">
+      <form class="entry-dialog" novalidate>
+        <div class="dialog-header">
+          <div>
+            <p class="section-label" id="modal-mode-label">記録を追加</p>
+            <h2 id="modal-title">その日の学びを書く</h2>
+          </div>
+          <button type="button" class="ghost icon-only" id="close-modal" aria-label="閉じる">×</button>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>日付</span>
+            <input type="date" id="entry-date" />
+          </label>
+
+          <label class="field">
+            <span>記録の種類</span>
+            <select id="entry-type"></select>
+          </label>
+
+          <label class="field">
+            <span>場所</span>
+            <input
+              type="text"
+              id="entry-location"
+              placeholder="稽古場、茶室、自宅など"
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+            />
+            <div id="location-suggestions" class="suggestion-row"></div>
+          </label>
+
+          <label class="field">
+            <span>いっしょにいた方・主な相手</span>
+            <input
+              type="text"
+              id="entry-people"
+              placeholder="先生、お弟子さん、お客様など"
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+            />
+            <div id="people-suggestions" class="suggestion-row"></div>
+          </label>
+
+          <label class="field">
+            <span>かかった時間</span>
+            <select id="entry-duration"></select>
+          </label>
+
+          <label class="field">
+            <span>できた度</span>
+            <div class="confidence-choices" id="confidence-choices" role="radiogroup" aria-label="できた度">
+              <button type="button" class="confidence-pill" data-confidence="1">1</button>
+              <button type="button" class="confidence-pill" data-confidence="2">2</button>
+              <button type="button" class="confidence-pill is-active" data-confidence="3">3</button>
+              <button type="button" class="confidence-pill" data-confidence="4">4</button>
+              <button type="button" class="confidence-pill" data-confidence="5">5</button>
+            </div>
+            <input type="hidden" id="entry-confidence" value="3" />
+            <strong id="confidence-label">3 / 5</strong>
+          </label>
+        </div>
+
+        <section class="dynamic-section">
+          <div class="dynamic-head">
+            <h3>内容に合わせた入力</h3>
+            <p id="dynamic-description"></p>
+          </div>
+          <div id="dynamic-fields" class="dynamic-fields"></div>
+        </section>
+
+        <div class="form-grid notes-grid">
+          <label class="field full">
+            <span>今日できたこと</span>
+            <textarea id="entry-success" rows="3" placeholder="うまくいった点を気軽に"></textarea>
+          </label>
+
+          <label class="field full">
+            <span>反省点</span>
+            <textarea id="entry-reflection" rows="3" placeholder="次に気をつけたいこと"></textarea>
+          </label>
+
+          <label class="field full">
+            <span>学んだことメモ</span>
+            <textarea id="entry-notes" rows="4" placeholder="教わったこと、気づいたこと"></textarea>
+          </label>
+
+          <label class="field full">
+            <span>まだよくわからないこと</span>
+            <textarea
+              id="entry-questions"
+              rows="3"
+              placeholder="たとえば『拝見の順番があいまい』『盆略点前と平点前の違いがまだ曖昧』など"
+            ></textarea>
+          </label>
+
+          <label class="field full">
+            <span>写真を添付</span>
+            <input type="file" id="entry-photos" accept="image/*" />
+            <small class="field-help">写真は1件につき1枚までです。選び直すと新しい写真に差し替わります。</small>
+            <small class="field-help photo-message" id="photo-message"></small>
+            <div id="photo-preview" class="photo-preview"></div>
+          </label>
+        </div>
+
+        <div class="dialog-actions">
+          <button type="button" class="ghost" id="cancel-entry">やめる</button>
+          <button type="button" class="primary" id="save-entry">保存する</button>
+        </div>
+      </form>
+    </dialog>
+
+    <template id="entry-card-template">
+      <article class="entry-card">
+        <div class="entry-card-top">
+          <div>
+            <p class="entry-type-label"></p>
+            <h3 class="entry-title"></h3>
+          </div>
+          <span class="entry-score"></span>
+        </div>
+        <dl class="entry-meta"></dl>
+        <p class="entry-notes"></p>
+        <p class="entry-questions"></p>
+        <div class="entry-photos"></div>
+        <div class="entry-advice"></div>
+        <div class="entry-actions">
+          <button class="ghost edit-entry">編集する</button>
+          <button class="ghost delete-entry">削除する</button>
+        </div>
+      </article>
+    </template>
+
+    <dialog id="photo-lightbox" class="photo-lightbox">
+      <div class="lightbox-shell">
+        <button class="ghost icon-only lightbox-close" id="close-lightbox" aria-label="閉じる">×</button>
+        <img id="lightbox-image" src="" alt="添付写真の拡大表示" />
+      </div>
+    </dialog>
+
+    <script src="./app.js?v=20260517h"></script>
+  </body>
+</html>
